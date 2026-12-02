@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CineVerse | Filmes e Séries</title>
+    <title>CineVerse</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,8 +12,9 @@
     <!-- LOGIN -->
     <section id="loginScreen" class="login-screen">
         <div class="login-box">
-            <h1>CINE<span>VERSE</span></h1>
-            <p>Seu universo de filmes e séries</p>
+            <h1 class="logo">CineVerse</h1>
+            <h2>Bem-vindo!</h2>
+            <p>Entre para acessar o catálogo</p>
 
             <form id="loginForm">
                 <input type="email" id="email"
@@ -22,121 +23,111 @@
                 <input type="password" id="password"
                     placeholder="Sua senha" required>
 
-                <button type="submit">Entrar</button>
-                <p id="loginError"></p>
+                <button type="submit" class="green-button">
+                    ENTRAR
+                </button>
             </form>
 
-            <small>
-                Admin: admin@cineverse.com<br>
-                Senha: admin123
-            </small>
+            <p id="loginMessage" class="error-message"></p>
+            <small>Modo demonstrativo: use qualquer e-mail e senha.</small>
         </div>
     </section>
 
-    <!-- CABEÇALHO -->
-    <header id="header" hidden>
-        <h2>CINE<span>VERSE</span></h2>
+    <!-- SITE -->
+    <div id="site" class="hidden">
 
-        <nav>
-            <a href="#" onclick="showPage('home')">Início</a>
-            <a href="#" onclick="filterMovies('series')">Séries</a>
-            <a href="#" onclick="filterMovies('filmes')">Filmes</a>
-            <a href="#" id="adminLink"
-                onclick="showPage('admin')" hidden>Painel</a>
-        </nav>
+        <header>
+            <h1 class="logo">CineVerse</h1>
 
-        <button onclick="logout()">Sair</button>
-    </header>
+            <nav>
+                <button id="homeButton">Início</button>
+                <button id="moviesButton">Filmes</button>
+                <button id="seriesButton">Séries</button>
+                <button id="adminButton">Admin</button>
+                <button id="logoutButton">Sair</button>
+            </nav>
+        </header>
 
-    <!-- CATÁLOGO -->
-    <main id="homePage" hidden>
+        <main>
 
-        <section class="banner">
-            <div>
-                <h1>OUTER BANKS</h1>
-                <p>
-                    Aventura, mistério e amizade.
-                    Descubra histórias incríveis!
-                </p>
-                <button onclick="filterMovies('todos')">
-                    Explorar catálogo
+            <!-- CATÁLOGO -->
+            <section id="homePage">
+
+                <div class="banner">
+                    <h2>Seu universo de entretenimento</h2>
+                    <p>Descubra filmes e séries em um só lugar.</p>
+                    <button id="exploreButton" class="green-button">
+                        EXPLORAR CATÁLOGO
+                    </button>
+                </div>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search"
+                    placeholder="Pesquisar filmes e séries..."
+                >
+
+                <h2 class="section-title">Catálogo</h2>
+
+                <div id="catalog" class="catalog"></div>
+
+            </section>
+
+            <!-- DETALHES -->
+            <section id="playerPage" class="hidden">
+                <h2 id="playerTitle"></h2>
+
+                <div class="player-box">
+                    <h3>Área de reprodução</h3>
+                    <p>Adicione um vídeo autorizado para reproduzir conteúdo.</p>
+                </div>
+
+                <button id="backButton" class="green-button">
+                    VOLTAR AO CATÁLOGO
                 </button>
-            </div>
-        </section>
+            </section>
 
-        <section class="catalog">
-            <h2>Explore o catálogo</h2>
+            <!-- ADMIN -->
+            <section id="adminPage" class="hidden">
 
-            <input type="text" id="search"
-                placeholder="Buscar filme ou série..."
-                oninput="searchMovies()">
+                <div class="admin-panel">
+                    <h2>Painel administrativo</h2>
 
-            <div class="filters">
-                <button onclick="filterMovies('todos')">Todos</button>
-                <button onclick="filterMovies('series')">Séries</button>
-                <button onclick="filterMovies('filmes')">Filmes</button>
-            </div>
+                    <input
+                        type="text"
+                        id="newTitle"
+                        placeholder="Nome do filme ou série"
+                    >
 
-            <div id="movieList" class="movie-grid"></div>
-        </section>
+                    <select id="newType">
+                        <option value="Filme">Filme</option>
+                        <option value="Série">Série</option>
+                    </select>
 
-    </main>
+                    <input
+                        type="text"
+                        id="newYear"
+                        placeholder="Ano"
+                    >
 
-    <!-- PÁGINA DE REPRODUÇÃO -->
-    <section id="playerPage" class="page" hidden>
-        <button onclick="showPage('home')">← Voltar</button>
+                    <button id="addButton" class="green-button">
+                        ADICIONAR TÍTULO
+                    </button>
 
-        <h1 id="playerTitle"></h1>
+                    <h3>Títulos cadastrados</h3>
+                    <div id="adminList"></div>
+                </div>
 
-        <div class="video-area">
-            <div class="play-icon">▶</div>
-            <p>PRÉVIA DO CONTEÚDO</p>
-        </div>
+            </section>
 
-        <p id="playerDescription"></p>
+        </main>
 
-        <a id="trailerLink" target="_blank">
-            <button>Pesquisar trailer</button>
-        </a>
-    </section>
+        <footer>
+            CineVerse © 2026 - Todos os direitos reservados.
+        </footer>
 
-    <!-- PAINEL ADMINISTRATIVO -->
-    <section id="adminPage" class="page" hidden>
-        <button onclick="showPage('home')">← Voltar</button>
-
-        <h1>Painel administrativo</h1>
-        <p>Adicione novos filmes e séries ao catálogo.</p>
-
-        <form id="addMovieForm">
-            <input name="title" placeholder="Nome do título" required>
-
-            <select name="type">
-                <option value="filmes">Filme</option>
-                <option value="series">Série</option>
-            </select>
-
-            <input name="year" type="number"
-                placeholder="Ano" required>
-
-            <input name="genre" placeholder="Gênero" required>
-
-            <input name="image" type="url"
-                placeholder="URL da imagem do pôster">
-
-            <textarea name="description"
-                placeholder="Descrição" required></textarea>
-
-            <button type="submit">Adicionar título</button>
-        </form>
-
-        <h2>Títulos cadastrados</h2>
-        <div id="adminList"></div>
-    </section>
-
-    <footer id="footer" hidden>
-        <h2>CINE<span>VERSE</span></h2>
-        <p>Grandes histórias. Momentos inesquecíveis.</p>
-    </footer>
+    </div>
 
     <script src="script.js"></script>
 </body>

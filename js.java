@@ -1,385 +1,301 @@
 
-const filmesIniciais = [
-    {
-        nome: "Outer Banks",
-        tipo: "series",
-        ano: 2020,
-        genero: "Aventura · Drama",
-        nota: "8.5",
-        imagem: "https://image.tmdb.org/t/p/w500/ovDgO2LPfwdVRfvScAqo9aB6b2m.jpg",
-        descricao: "Um grupo de amigos procura um tesouro misterioso em uma ilha."
-    },
-    {
-        nome: "La Casa de Papel",
-        tipo: "series",
-        ano: 2017,
-        genero: "Crime · Suspense",
-        nota: "8.2",
-        imagem: "https://image.tmdb.org/t/p/w500/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg",
-        descricao: "Um grupo de assaltantes executa um plano elaborado."
-    },
-    {
-        nome: "Homem-Aranha",
-        tipo: "filmes",
-        ano: 2002,
-        genero: "Ação · Aventura",
-        nota: "7.4",
-        imagem: "https://image.tmdb.org/t/p/w500/gh4cZbhZxyTbgxQPxD0dOudNPTn.jpg",
-        descricao: "Peter Parker descobre seus poderes e aprende a ser um herói."
-    },
-    {
-        nome: "Vingadores",
-        tipo: "filmes",
-        ano: 2012,
-        genero: "Ação · Ficção científica",
-        nota: "8.0",
-        imagem: "https://image.tmdb.org/t/p/w500/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg",
-        descricao: "Heróis se unem para defender a Terra de uma grande ameaça."
-    },
-    {
-        nome: "Ainda Estou Aqui",
-        tipo: "filmes",
-        ano: 2024,
-        genero: "Drama · História",
-        nota: "8.4",
-        imagem: "https://image.tmdb.org/t/p/w500/gZnsMbhCvhzAQlKaVpeFRHYjG9e.jpg",
-        descricao: "Uma família enfrenta os impactos da ditadura militar no Brasil."
-    },
-    {
-        nome: "The Walking Dead",
-        tipo: "series",
-        ano: 2010,
-        genero: "Terror · Drama",
-        nota: "8.1",
-        imagem: "https://image.tmdb.org/t/p/w500/xf9wuDcqlUPWABZNeDKPbEvt8v.jpg",
-        descricao: "Sobreviventes tentam reconstruir suas vidas em um mundo dominado por mortos-vivos."
-    }
+// CATÁLOGO INICIAL
+
+const defaultMovies = [
+    { title: "Outer Banks", type: "Série", year: "2020" },
+    { title: "La Casa de Papel", type: "Série", year: "2017" },
+    { title: "Homem-Aranha", type: "Filme", year: "2021" },
+    { title: "Vingadores", type: "Filme", year: "2019" },
+    { title: "Ainda Estou Aqui", type: "Filme", year: "2024" },
+    { title: "The Walking Dead", type: "Série", year: "2010" }
 ];
 
-// CARREGAR CATÁLOGO
-
-let filmes = [];
+let movies = [];
 
 try {
-    filmes = JSON.parse(localStorage.getItem("cineverseFilmes")) || filmesIniciais;
-} catch {
-    filmes = filmesIniciais;
+    movies = JSON.parse(
+        localStorage.getItem("cineverse_movies")
+    ) || defaultMovies;
+} catch (error) {
+    movies = defaultMovies;
 }
 
-let usuarioAdmin = false;
+let currentFilter = "Todos";
 
-// SALVAR FILMES
+// ELEMENTOS
 
-function salvarFilmes() {
-    localStorage.setItem(
-        "cineverseFilmes",
-        JSON.stringify(filmes)
-    );
-}
+const loginScreen = document.getElementById("loginScreen");
+const site = document.getElementById("site");
+const loginForm = document.getElementById("loginForm");
 
 // LOGIN
 
-document.getElementById("loginForm").addEventListener("submit", function(event) {
-
+loginForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const email = document.getElementById("email").value;
-    const senha = document.getElementById("password").value;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value.trim();
 
-    const erro = document.getElementById("loginError");
-
-    if (email === "admin@cineverse.com" && senha === "admin123") {
-
-        usuarioAdmin = true;
-
-        entrarNoSite();
-
-    } else if (email && senha.length >= 4) {
-
-        usuarioAdmin = false;
-
-        entrarNoSite();
-
-    } else {
-
-        erro.textContent = "E-mail ou senha inválidos!";
-
-    }
-
-});
-
-// ENTRAR NO SITE
-
-function entrarNoSite() {
-
-    document.getElementById("loginScreen").hidden = true;
-    document.getElementById("header").hidden = false;
-    document.getElementById("homePage").hidden = false;
-    document.getElementById("footer").hidden = false;
-
-    document.getElementById("adminLink").hidden = !usuarioAdmin;
-
-    mostrarFilmes();
-    mostrarAdmin();
-
-}
-
-// SAIR DA CONTA
-
-function logout() {
-
-    usuarioAdmin = false;
-
-    document.getElementById("loginScreen").hidden = false;
-    document.getElementById("header").hidden = true;
-    document.getElementById("homePage").hidden = true;
-    document.getElementById("playerPage").hidden = true;
-    document.getElementById("adminPage").hidden = true;
-    document.getElementById("footer").hidden = true;
-
-    document.getElementById("loginForm").reset();
-
-    document.getElementById("loginError").textContent = "";
-
-}
-
-// NAVEGAR ENTRE PÁGINAS
-
-function showPage(pagina) {
-
-    if (pagina === "admin" && !usuarioAdmin) {
-        alert("Acesso permitido somente ao administrador!");
+    if (!email || !password) {
+        document.getElementById("loginMessage").textContent =
+            "Preencha o e-mail e a senha.";
         return;
     }
 
-    document.getElementById("homePage").hidden = pagina !== "home";
-    document.getElementById("playerPage").hidden = pagina !== "player";
-    document.getElementById("adminPage").hidden = pagina !== "admin";
-
-    document.getElementById("footer").hidden = pagina !== "home";
-
-    window.scrollTo(0, 0);
-
-    if (pagina === "admin") {
-        mostrarAdmin();
-    }
-
-}
-
-// MOSTRAR FILMES E SÉRIES
-
-function mostrarFilmes(lista = filmes) {
-
-    const container = document.getElementById("movieList");
-
-    container.innerHTML = "";
-
-    lista.forEach((filme) => {
-
-        const card = document.createElement("div");
-
-        card.className = "movie-card";
-
-        const imagem = document.createElement("img");
-        imagem.src = filme.imagem || "";
-        imagem.alt = "Pôster de " + filme.nome;
-
-        const info = document.createElement("div");
-        info.className = "movie-info";
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = filme.nome;
-
-        const descricao = document.createElement("p");
-        descricao.textContent =
-            filme.genero + " · " + filme.ano;
-
-        const nota = document.createElement("p");
-        nota.textContent = filme.nota ? "★ " + filme.nota : "";
-
-        const botao = document.createElement("button");
-        botao.textContent = "Ver detalhes";
-
-        botao.addEventListener("click", function() {
-            assistirFilme(filme.nome);
-        });
-
-        info.append(titulo, descricao, nota, botao);
-
-        card.append(imagem, info);
-
-        container.appendChild(card);
-
-    });
-
-}
-
-// FILTRAR FILMES E SÉRIES
-
-function filterMovies(tipo) {
+    loginScreen.classList.add("hidden");
+    site.classList.remove("hidden");
 
     showPage("home");
-
-    if (tipo === "todos") {
-        mostrarFilmes();
-    } else {
-
-        const filtrados = filmes.filter(filme =>
-            filme.tipo === tipo
-        );
-
-        mostrarFilmes(filtrados);
-
-    }
-
-}
-
-// PESQUISAR TÍTULOS
-
-function searchMovies() {
-
-    const pesquisa = document
-        .getElementById("search")
-        .value.toLowerCase();
-
-    const encontrados = filmes.filter(filme =>
-        filme.nome.toLowerCase().includes(pesquisa)
-    );
-
-    mostrarFilmes(encontrados);
-
-}
-
-// PÁGINA DE REPRODUÇÃO
-
-function assistirFilme(nome) {
-
-    const filme = filmes.find(item => item.nome === nome);
-
-    if (!filme) return;
-
-    document.getElementById("playerTitle").textContent =
-        filme.nome;
-
-    document.getElementById("playerDescription").textContent =
-        filme.descricao;
-
-    const link = document.getElementById("trailerLink");
-
-    link.href =
-        "https://www.youtube.com/results?search_query=" +
-        encodeURIComponent(filme.nome + " trailer oficial");
-
-    showPage("player");
-
-}
-
-// ADICIONAR FILMES E SÉRIES
-
-document.getElementById("addMovieForm").addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    if (!usuarioAdmin) {
-        alert("Você não tem permissão para cadastrar títulos!");
-        return;
-    }
-
-    const dados = new FormData(this);
-
-    const novoFilme = {
-
-        nome: dados.get("title").trim(),
-
-        tipo: dados.get("type"),
-
-        ano: dados.get("year"),
-
-        genero: dados.get("genre").trim(),
-
-        nota: "",
-
-        imagem: dados.get("image").trim(),
-
-        descricao: dados.get("description").trim()
-
-    };
-
-    filmes.push(novoFilme);
-
-    salvarFilmes();
-
-    mostrarFilmes();
-
-    mostrarAdmin();
-
-    this.reset();
-
-    alert("Título adicionado com sucesso!");
-
 });
 
-// MOSTRAR PAINEL ADMINISTRATIVO
+// SAIR
 
-function mostrarAdmin() {
+document.getElementById("logoutButton").addEventListener("click", function() {
+    site.classList.add("hidden");
+    loginScreen.classList.remove("hidden");
 
-    const lista = document.getElementById("adminList");
+    loginForm.reset();
+    showPage("home");
+});
 
-    lista.innerHTML = "";
+// NAVEGAÇÃO
 
-    filmes.forEach((filme, indice) => {
+document.getElementById("homeButton").addEventListener("click", function() {
+    showPage("home");
+});
 
-        const item = document.createElement("div");
+document.getElementById("moviesButton").addEventListener("click", function() {
+    filterMovies("Filme");
+});
 
-        item.className = "admin-item";
+document.getElementById("seriesButton").addEventListener("click", function() {
+    filterMovies("Série");
+});
 
-        const nome = document.createElement("span");
+document.getElementById("adminButton").addEventListener("click", function() {
+    showPage("admin");
+});
 
-        nome.textContent = filme.nome;
+document.getElementById("backButton").addEventListener("click", function() {
+    showPage("home");
+});
 
-        const excluir = document.createElement("button");
-
-        excluir.textContent = "Excluir";
-
-        excluir.className = "delete-btn";
-
-        excluir.addEventListener("click", function() {
-            excluirFilme(indice);
-        });
-
-        item.append(nome, excluir);
-
-        lista.appendChild(item);
-
+document.getElementById("exploreButton").addEventListener("click", function() {
+    document.getElementById("catalog").scrollIntoView({
+        behavior: "smooth"
     });
+});
 
+document.getElementById("addButton").addEventListener("click", addMovie);
+
+// MOSTRAR PÁGINAS
+
+function showPage(page) {
+    document.getElementById("homePage").classList.add("hidden");
+    document.getElementById("playerPage").classList.add("hidden");
+    document.getElementById("adminPage").classList.add("hidden");
+
+    if (page === "home") {
+        document.getElementById("homePage").classList.remove("hidden");
+        currentFilter = "Todos";
+        document.getElementById("searchInput").value = "";
+        renderMovies();
+    }
+
+    if (page === "admin") {
+        document.getElementById("adminPage").classList.remove("hidden");
+        renderAdmin();
+    }
+
+    if (page === "player") {
+        document.getElementById("playerPage").classList.remove("hidden");
+    }
 }
 
-// EXCLUIR FILMES
+// PROTEÇÃO DE TEXTO
 
-function excluirFilme(indice) {
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
 
-    if (!usuarioAdmin) {
-        alert("Acesso negado!");
+// MOSTRAR FILMES
+
+function renderMovies(list = movies) {
+    const catalog = document.getElementById("catalog");
+
+    catalog.innerHTML = "";
+
+    if (list.length === 0) {
+        catalog.innerHTML = "<p>Nenhum título encontrado.</p>";
         return;
     }
 
-    const confirmar = confirm(
-        "Deseja realmente excluir este título?"
-    );
+    list.forEach(function(movie) {
+        const index = movies.indexOf(movie);
 
-    if (confirmar) {
+        const card = document.createElement("div");
+        card.className = "movie";
 
-        filmes.splice(indice, 1);
+        card.innerHTML = `
+            <div class="poster">
+                ${escapeHTML(movie.title)}
+            </div>
 
-        salvarFilmes();
+            <div class="movie-info">
+                <h3>${escapeHTML(movie.title)}</h3>
 
-        mostrarFilmes();
+                <p>
+                    ${escapeHTML(movie.type)}
+                    •
+                    ${escapeHTML(movie.year)}
+                </p>
 
-        mostrarAdmin();
+                <button data-index="${index}" class="details-button">
+                    VER DETALHES
+                </button>
+            </div>
+        `;
 
-        alert("Título excluído!");
+        catalog.appendChild(card);
+    });
 
+    document.querySelectorAll(".details-button").forEach(function(button) {
+        button.addEventListener("click", function() {
+            playMovie(Number(button.dataset.index));
+        });
+    });
+}
+
+// FILTROS
+
+function filterMovies(type) {
+    currentFilter = type;
+    showPage("home");
+
+    const filtered = movies.filter(function(movie) {
+        return movie.type === type;
+    });
+
+    renderMovies(filtered);
+}
+
+// PESQUISA
+
+document.getElementById("searchInput").addEventListener("input", function() {
+    const search = this.value.toLowerCase();
+
+    let filtered = movies.filter(function(movie) {
+        return movie.title.toLowerCase().includes(search);
+    });
+
+    if (currentFilter !== "Todos") {
+        filtered = filtered.filter(function(movie) {
+            return movie.type === currentFilter;
+        });
     }
 
+    renderMovies(filtered);
+});
+
+// DETALHES
+
+function playMovie(index) {
+    const movie = movies[index];
+
+    if (!movie) return;
+
+    document.getElementById("playerTitle").textContent = movie.title;
+
+    showPage("player");
 }
+
+// ADICIONAR TÍTULO
+
+function addMovie() {
+    const title = document.getElementById("newTitle").value.trim();
+    const type = document.getElementById("newType").value;
+    const year = document.getElementById("newYear").value.trim();
+
+    if (!title || !year) {
+        alert("Preencha o nome e o ano.");
+        return;
+    }
+
+    movies.push({
+        title: title,
+        type: type,
+        year: year
+    });
+
+    saveMovies();
+
+    document.getElementById("newTitle").value = "";
+    document.getElementById("newYear").value = "";
+
+    renderAdmin();
+
+    alert("Título adicionado com sucesso!");
+}
+
+// LISTA ADMINISTRATIVA
+
+function renderAdmin() {
+    const adminList = document.getElementById("adminList");
+
+    adminList.innerHTML = "";
+
+    movies.forEach(function(movie, index) {
+        const item = document.createElement("div");
+        item.className = "admin-item";
+
+        const name = document.createElement("span");
+        name.textContent = movie.title;
+
+        const button = document.createElement("button");
+        button.textContent = "EXCLUIR";
+        button.className = "delete-button";
+
+        button.addEventListener("click", function() {
+            deleteMovie(index);
+        });
+
+        item.appendChild(name);
+        item.appendChild(button);
+
+        adminList.appendChild(item);
+    });
+}
+
+// EXCLUIR
+
+function deleteMovie(index) {
+    const confirmation = confirm("Deseja excluir este título?");
+
+    if (!confirmation) return;
+
+    movies.splice(index, 1);
+
+    saveMovies();
+    renderAdmin();
+}
+
+// SALVAR
+
+function saveMovies() {
+    localStorage.setItem(
+        "cineverse_movies",
+        JSON.stringify(movies)
+    );
+}
+
+// INICIALIZAR
+
+renderMovies();
